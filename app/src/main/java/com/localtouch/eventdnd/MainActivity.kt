@@ -1,5 +1,6 @@
 package com.localtouch.eventdnd
 
+import android.Manifest.permission.POST_NOTIFICATIONS
 import android.Manifest.permission.READ_CALENDAR
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -27,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var calendarButton: Button
     private lateinit var dndButton: Button
     private lateinit var batteryButton: Button
+    private lateinit var noticesButton: Button
     private lateinit var replyMessage: EditText
     private lateinit var replyButton: Button
     private lateinit var replyStatus: TextView
@@ -73,6 +75,21 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         }
         batteryButton = button("Allow running in the background") { requestBattery() }
+
+        @SuppressLint("UseSwitchCompatOrMaterialCode")
+        val noticesToggle = Switch(this).apply {
+            text = "Show a notification when DND starts and ends (for Samsung Routines)"
+            textSize = 18f
+            setPadding(0, pad, 0, pad / 2)
+            isChecked = Prefs.of(context).getBoolean(Prefs.NOTICES_ENABLED, false)
+            setOnCheckedChangeListener { _, on ->
+                Prefs.of(context).edit().putBoolean(Prefs.NOTICES_ENABLED, on).apply()
+                refresh()
+                if (on && !Notices.hasPermission(context)) requestNotices()
+            }
+        }
+        column.addView(noticesToggle)
+        noticesButton = button("Allow notifications") { requestNotices() }
 
         @SuppressLint("UseSwitchCompatOrMaterialCode")
         val replyToggle = Switch(this).apply {
@@ -143,6 +160,18 @@ class MainActivity : Activity() {
         requestCode: Int, permissions: Array<String>, grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTICES_REQUEST) {
+            if (permissions.isNotEmpty() && !Notices.hasPermission(this) &&
+                !shouldShowRequestPermissionRationale(POST_NOTIFICATIONS)
+            ) {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            }
+            refresh()
+            return
+        }
         if (requestCode == REPLY_REQUEST) {
             // Android blocks these for apps from outside the Play Store until the user allows them.
             if (permissions.isNotEmpty() && !AutoReply.hasPermissions(this) &&
@@ -171,6 +200,10 @@ class MainActivity : Activity() {
             !getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
         )
         status.text = describe(Syncer.sync(this))
+
+        noticesButton.showIf(
+            Prefs.of(this).getBoolean(Prefs.NOTICES_ENABLED, false) && !Notices.hasPermission(this)
+        )
 
         val replyOn = Prefs.of(this).getBoolean(Prefs.REPLY_ENABLED, false)
         val replyAllowed = AutoReply.hasPermissions(this)
@@ -209,6 +242,9 @@ class MainActivity : Activity() {
 
     private fun requestCalendar() = requestPermissions(arrayOf(READ_CALENDAR), CALENDAR_REQUEST)
 
+    private fun requestNotices() =
+        requestPermissions(arrayOf(POST_NOTIFICATIONS), NOTICES_REQUEST)
+
     private fun requestReply() = requestPermissions(AutoReply.PERMISSIONS, REPLY_REQUEST)
 
     @SuppressLint("BatteryLife") // sideloaded personal app; Play Store policy doesn't apply
@@ -224,5 +260,6 @@ class MainActivity : Activity() {
     private companion object {
         const val CALENDAR_REQUEST = 1
         const val REPLY_REQUEST = 2
+        const val NOTICES_REQUEST = 3
     }
 }

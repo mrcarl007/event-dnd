@@ -14,6 +14,10 @@ When a contact calls during an event and you don't answer, Event DND can text th
 
 Android blocks text and call access for apps installed outside the Play Store. If the permission prompt is refused, open the app's settings page, tap the three dots, choose **Allow restricted settings**, then allow access under Permissions.
 
+## Samsung Routines (optional, off by default)
+
+Event DND can post a notification titled **Event DND started** when it turns DND on, and **Event DND ended** when DND goes off, even if you turned it off by hand. A routine with the "Notification received" condition can react to those titles.
+
 ## Install
 
 1. On your phone, download [event-dnd.apk](https://github.com/mrcarl007/event-dnd/releases/latest/download/event-dnd.apk) and open it. If it saved under another name, rename it to `event-dnd.apk`.

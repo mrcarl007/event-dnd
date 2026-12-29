@@ -25,7 +25,10 @@ object Syncer {
     fun hasCalendarAccess(context: Context) =
         context.checkSelfPermission(READ_CALENDAR) == PERMISSION_GRANTED
 
-    fun sync(context: Context, now: Long = System.currentTimeMillis()): Status {
+    fun sync(context: Context, now: Long = System.currentTimeMillis()): Status =
+        setDnd(context, now).also { Notices.update(context) }
+
+    private fun setDnd(context: Context, now: Long): Status {
         val rule = DndRule(context)
         val enabled = Prefs.of(context).getBoolean(Prefs.ENABLED, false)
 
