@@ -13,6 +13,11 @@ android {
         versionCode = 3 // raise by 1 for every release
         versionName = "1.2"
     }
+    // Test builds install next to the real app instead of replacing it.
+    buildTypes.getByName("debug") {
+        applicationIdSuffix = ".test"
+        versionNameSuffix = "-test"
+    }
     val keyFile = System.getenv("SIGNING_KEY_FILE")
     if (keyFile != null) {
         signingConfigs.create("release") {

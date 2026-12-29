@@ -18,6 +18,18 @@ class DndRule(private val context: Context) {
 
     val hasAccess: Boolean get() = manager.isNotificationPolicyAccessGranted
 
+    /** Whether this rule is on. False if you turned it off by hand during an event. */
+    val isOn: Boolean
+        get() {
+            val id = prefs.getString(Prefs.RULE_ID, null) ?: return false
+            return hasAccess && manager.getAutomaticZenRuleState(id) == Condition.STATE_TRUE
+        }
+
+    /** Whether the rule is on and the phone is silenced. DND can lag a moment behind the rule. */
+    val isActive: Boolean
+        get() = isOn &&
+            manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+
     /** Returns false if the rule has been switched off in the phone's DND settings. */
     fun set(active: Boolean): Boolean {
         val existingId = prefs.getString(Prefs.RULE_ID, null)
