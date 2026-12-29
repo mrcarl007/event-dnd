@@ -8,6 +8,12 @@ Timed events on visible calendars, unless they are marked "free", declined or ca
 
 Alarms and media still play. Calls and messages follow your phone's own DND exceptions.
 
+## Texting people back (optional, off by default)
+
+When a contact calls during an event and you don't answer, Event DND can text them a message you choose. It texts each person once per event, and only while DND is on. It ignores numbers that aren't in your contacts, hidden numbers, and calls that arrive while you're already on another call. Your phone plan's normal text rates apply.
+
+Android blocks text and call access for apps installed outside the Play Store. If the permission prompt is refused, open the app's settings page, tap the three dots, choose **Allow restricted settings**, then allow access under Permissions.
+
 ## Install
 
 1. On your phone, download [event-dnd.apk](https://github.com/mrcarl007/event-dnd/releases/latest/download/event-dnd.apk) and open it. If it saved under another name, rename it to `event-dnd.apk`.
@@ -24,8 +30,10 @@ Raise `versionCode` and `versionName` in `app/build.gradle.kts` and push to the 
 
 `Syncer.sync()` reads the next 24 hours of events, sets DND to match, and sets an alarm for the next start or end. It also runs when the calendar changes, after a restart, and at least every 6 hours.
 
-Calendar data stays on the phone. The app uses the internet only to ask GitHub for the newest version number when you open it.
+`AutoReply` handles missed calls. It keeps no call history, only who has been texted during the current event and the last result.
+
+Calendar, call and contact data stay on the phone. The app uses the internet only to ask GitHub for the newest version number when you open it.
 
 ## Build it yourself
 
-`./gradlew testDebugUnitTest assembleDebug` (needs JDK 17+ and the Android SDK).
+`./gradlew testDebugUnitTest assembleDebug` (needs JDK 17+ and the Android SDK). This makes a test version called "Event DND Test" that installs next to the real app.
